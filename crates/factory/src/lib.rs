@@ -7,6 +7,7 @@ use soroban_sdk::{
 };
 
 const LP_DECIMALS: u32 = 7;
+const MAX_PAGE: u32 = 100;
 
 // only the calls the factory makes, so neither contract is linked into this one
 #[allow(dead_code)]
@@ -214,10 +215,11 @@ impl Factory {
         count(&env)
     }
 
-    /// Pools in creation order, `limit` at a time.
+    /// Pools in creation order, `limit` at a time (capped at 100).
     pub fn pools(env: Env, start: u32, limit: u32) -> Vec<Address> {
         bump(&env);
-        let end = count(&env).min(start.saturating_add(limit));
+        let clamped = limit.min(MAX_PAGE);
+        let end = count(&env).min(start.saturating_add(clamped));
         let mut out = Vec::new(&env);
         for i in start..end {
             if let Some(p) = env.storage().persistent().get(&DataKey::At(i)) {

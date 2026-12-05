@@ -198,3 +198,25 @@ fn a_factory_pool_trades_and_gates_like_a_hand_built_one() {
     assert!(lp.try_transfer(&alice, &mallory, &100).is_err());
     assert_eq!(lp.balance(&mallory), 0);
 }
+
+#[test]
+fn huge_limit_returns_exactly_100_pools() {
+    let w = world();
+    // Create 101 pools by varying the fee
+    w.env.budget().reset_unlimited();
+    for i in 0..=100 {
+        w.factory.create_pool(&w.rwa, &w.usd, &w.hook, &i);
+    }
+    assert_eq!(w.factory.pool_count(), 101);
+    let page = w.factory.pools(&0, &999);
+    assert_eq!(page.len(), 100);
+}
+
+#[test]
+fn start_beyond_count_returns_empty_list() {
+    let w = world();
+    w.factory.create_pool(&w.rwa, &w.usd, &w.hook, &10);
+    assert_eq!(w.factory.pool_count(), 1);
+    assert_eq!(w.factory.pools(&5, &10).len(), 0);
+    assert_eq!(w.factory.pools(&100, &50).len(), 0);
+}

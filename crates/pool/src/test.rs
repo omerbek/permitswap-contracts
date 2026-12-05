@@ -564,3 +564,31 @@ fn repeated_swaps_never_shrink_the_product() {
         k = ra * rb;
     }
 }
+
+#[test]
+fn swap_with_zero_fee_follows_pure_constant_product() {
+    let c = setup();
+    c.seed(10_000, 10_000);
+    let trader = c.funded(1_000, 0);
+    c.hook.set_fee(&0);
+    // 0 fee: pure constant product: 1000 * 10000 / 11000 = 909
+    let out = c.pool.swap(&trader, &trader, &c.a.address, &1_000, &0, &0u64);
+    assert_eq!(out, 909);
+    assert_eq!(c.pool.reserves(), (11_000, 9_091));
+}
+
+#[test]
+fn swap_with_maximum_fee_keeps_10_percent() {
+    let c = setup();
+    c.seed(10_000, 10_000);
+    let trader = c.funded(1_000, 0);
+    c.hook.set_fee(&1_000);
+    // 1000 bps = 10%: input after fee = 1000 * 9000 / 10000 = 900
+    // output: 900 * 10000 / 10900 = 825
+    let out = c.pool.swap(&trader, &trader, &c.a.address, &1_000, &0, &0u64);
+    assert_eq!(out, 825);
+    let (ra, rb) = c.pool.reserves();
+    assert_eq!((ra, rb), (11_000, 9_175));
+    assert!(ra * rb >= 10_000 * 10_000);
+}
+
