@@ -63,7 +63,7 @@ Each contract builds to a wasm under 12 KB.
 - Swaps are exact-in only. Share math uses 256 bit intermediates and errors cleanly on overflow.
 - Pools are created by anyone through the factory. A pool is identified by its token pair, hook and fee, so which pools are worth using is for frontends and integrators to decide.
 
-This code has not been audited. Do not use it with real funds.
+This code has not been audited. Do not use it with real funds. See [SECURITY.md](SECURITY.md) for how to report vulnerabilities.
 
 ## Build and test
 
