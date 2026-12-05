@@ -174,6 +174,7 @@ pub fn amounts_for_shares(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use proptest::prelude::*;
 
     #[test]
     fn amount_out_matches_hand_calc() {
@@ -318,5 +319,32 @@ mod tests {
             amounts_for_shares(&env, 1_001, 1_000, 4_000, 1_000),
             Err(PoolError::InsufficientLiquidity)
         );
+    }
+
+    proptest! {
+        #[test]
+        fn mul_div_matches_u128_reference(a in 0i128..=i64::MAX as i128, b in 0i128..=i64::MAX as i128, c in 1i128..=i64::MAX as i128) {
+            let env = Env::default();
+            let result = mul_div(&env, a, b, c).unwrap();
+            let expected = ((a as u128) * (b as u128) / (c as u128)) as i128;
+            prop_assert_eq!(result, expected);
+        }
+
+        #[test]
+        fn mul_div_overflows_near_max(a in i128::MAX / 2.., b in 2i128..) {
+            let env = Env::default();
+            let result = mul_div(&env, a, b, 1);
+            prop_assert_eq!(result, Err(PoolError::Overflow));
+        }
+
+        #[test]
+        fn isqrt_satisfies_bounds(n in 0u128..=u64::MAX as u128) {
+            let env = Env::default();
+            let s = isqrt(&env, &U256::from_u128(&env, n)).unwrap().to_u128().unwrap();
+            prop_assert!(s * s <= n);
+            if s < u64::MAX as u128 {
+                prop_assert!((s + 1) * (s + 1) > n);
+            }
+        }
     }
 }
