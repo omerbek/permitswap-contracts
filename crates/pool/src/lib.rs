@@ -130,11 +130,7 @@ impl Pool {
     /// Read-only quote for an exact-input swap. No state changes, no auth required.
     /// Returns the amount of output token the caller would receive.
     /// Errors: `NotInitialized`, `UnknownToken`, `InvalidAmount`, `InsufficientLiquidity`, `ZeroOutput`.
-    pub fn quote_swap(
-        env: Env,
-        token_in: Address,
-        amount_in: i128,
-    ) -> Result<i128, PoolError> {
+    pub fn quote_swap(env: Env, token_in: Address, amount_in: i128) -> Result<i128, PoolError> {
         let config = storage::read_config(&env)?;
         storage::bump(&env);
         let a_to_b = if token_in == config.token_a {
@@ -152,10 +148,7 @@ impl Pool {
     /// Read-only quote for a deposit. Returns the actual amounts that would be taken
     /// and the shares that would be minted, given the pool as it is now.
     /// Errors: `NotInitialized`, `InvalidAmount`, `InsufficientLiquidity`.
-    pub fn quote_add_liquidity(
-        env: Env,
-        desired: Amounts,
-    ) -> Result<(Amounts, i128), PoolError> {
+    pub fn quote_add_liquidity(env: Env, desired: Amounts) -> Result<(Amounts, i128), PoolError> {
         let config = storage::read_config(&env)?;
         storage::bump(&env);
         let lp = LpClient::new(&env, &config.lp_token);
@@ -166,15 +159,15 @@ impl Pool {
             return Ok((desired, shares));
         }
         let (amount_a, amount_b) = optimal_amounts(&env, desired, reserve_a, reserve_b)?;
-        let shares = math::shares_for_deposit(
-            &env,
-            amount_a,
-            amount_b,
-            reserve_a,
-            reserve_b,
-            supply,
-        )?;
-        Ok((Amounts { a: amount_a, b: amount_b }, shares))
+        let shares =
+            math::shares_for_deposit(&env, amount_a, amount_b, reserve_a, reserve_b, supply)?;
+        Ok((
+            Amounts {
+                a: amount_a,
+                b: amount_b,
+            },
+            shares,
+        ))
     }
 
     /// Read-only quote for a withdrawal. Returns what the caller would receive
@@ -185,13 +178,8 @@ impl Pool {
         storage::bump(&env);
         let lp = LpClient::new(&env, &config.lp_token);
         let (reserve_a, reserve_b) = balances(&env, &config);
-        let (a, b) = math::amounts_for_shares(
-            &env,
-            shares,
-            reserve_a,
-            reserve_b,
-            lp.total_supply(),
-        )?;
+        let (a, b) =
+            math::amounts_for_shares(&env, shares, reserve_a, reserve_b, lp.total_supply())?;
         Ok(Amounts { a, b })
     }
 
@@ -438,13 +426,8 @@ impl Pool {
         }
 
         let before = balances(&env, &config);
-        let (reserve_in, reserve_out) = if b_to_a {
-            (before.1, before.0)
-        } else {
-            before
-        };
-        let amount_in =
-            math::get_amount_in(&env, amount_out, reserve_in, reserve_out, fee_bps)?;
+        let (reserve_in, reserve_out) = if b_to_a { (before.1, before.0) } else { before };
+        let amount_in = math::get_amount_in(&env, amount_out, reserve_in, reserve_out, fee_bps)?;
         if amount_in == 0 {
             return Err(PoolError::ZeroOutput);
         }

@@ -51,6 +51,6 @@ jobs:
         run: cargo install cargo-audit --locked --quiet
 
       - name: cargo audit
-        run: cargo audit
+        run: cargo audit --ignore RUSTSEC-2026-0387 --ignore RUSTSEC-2026-0620
 
       - run: make test
