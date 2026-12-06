@@ -18,3 +18,4 @@ permitswap-common = { workspace = true }
 [dev-dependencies]
 soroban-sdk = { workspace = true, features = ["testutils"] }
 permitswap-lp-token = { path = "../lp-token" }
+proptest = "1"
