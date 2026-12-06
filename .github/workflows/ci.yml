@@ -54,3 +54,6 @@ jobs:
         run: cargo audit
 
       - run: make test
+
+      - name: check wasm size budget
+        run: make size

@@ -1,6 +1,6 @@
 STELLAR ?= stellar
 
-.PHONY: build test fmt lint
+.PHONY: build test fmt lint size
 
 build:
 	$(STELLAR) contract build
@@ -15,3 +15,6 @@ fmt:
 lint:
 	cargo fmt --all --check
 	cargo clippy --all-targets -- -D warnings
+
+size: build
+	@scripts/size.sh
