@@ -203,7 +203,7 @@ fn a_factory_pool_trades_and_gates_like_a_hand_built_one() {
 fn huge_limit_returns_exactly_100_pools() {
     let w = world();
     // Create 101 pools by varying the fee
-    w.env.budget().reset_unlimited();
+    w.env.cost_estimate().budget().reset_unlimited();
     for i in 0..=100 {
         w.factory.create_pool(&w.rwa, &w.usd, &w.hook, &i);
     }

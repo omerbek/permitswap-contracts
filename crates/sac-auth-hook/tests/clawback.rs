@@ -37,7 +37,8 @@ fn the_product_never_shrinks_across_swaps_after_a_clawback() {
         } else {
             &w.usd.address
         };
-        w.pool.swap(&trader, &trader, token, &(900 + i * 211), &0, &0u64);
+        w.pool
+            .swap(&trader, &trader, token, &(900 + i * 211), &0, &0u64);
         let (ra, rb) = w.pool.reserves();
         assert!(ra * rb >= k);
         k = ra * rb;

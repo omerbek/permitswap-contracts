@@ -81,7 +81,11 @@ fn only_the_regulated_leg_needs_clearance() {
 
     // once the issuer clears her the same swap goes through
     w.rwa_admin.set_authorized(&carol, &true);
-    assert!(w.pool.swap(&carol, &carol, &w.usd.address, &1_000, &0, &0u64) > 0);
+    assert!(
+        w.pool
+            .swap(&carol, &carol, &w.usd.address, &1_000, &0, &0u64)
+            > 0
+    );
 }
 
 #[test]
@@ -92,7 +96,10 @@ fn regulated_lifecycle_from_onboarding_to_clawback() {
     w.rwa_admin.set_authorized(&w.pool.address, &true);
 
     let shares = w.provide(&alice, 10_000, 10_000);
-    assert_eq!(w.pool.swap(&bob, &bob, &w.rwa.address, &1_000, &0, &0u64), 906);
+    assert_eq!(
+        w.pool.swap(&bob, &bob, &w.rwa.address, &1_000, &0, &0u64),
+        906
+    );
 
     // the issuer drops bob: he can neither trade nor take on LP exposure
     w.deauthorize(&bob);

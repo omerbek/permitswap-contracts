@@ -102,7 +102,9 @@ fn wasm(env: &Env) -> Result<Wasm, FactoryError> {
 }
 
 fn bump(env: &Env) {
-    env.storage().instance().extend_ttl(INSTANCE_BUMP_THRESHOLD, INSTANCE_BUMP_TO);
+    env.storage()
+        .instance()
+        .extend_ttl(INSTANCE_BUMP_THRESHOLD, INSTANCE_BUMP_TO);
 }
 
 fn count(env: &Env) -> u32 {
@@ -178,12 +180,16 @@ impl Factory {
             .set(&DataKey::ByKey(key.clone()), &pool);
         env.storage().persistent().set(&DataKey::At(n), &pool);
         env.storage().instance().set(&DataKey::Count, &(n + 1));
-        env.storage()
-            .persistent()
-            .extend_ttl(&DataKey::ByKey(key), INSTANCE_BUMP_THRESHOLD, INSTANCE_BUMP_TO);
-        env.storage()
-            .persistent()
-            .extend_ttl(&DataKey::At(n), INSTANCE_BUMP_THRESHOLD, INSTANCE_BUMP_TO);
+        env.storage().persistent().extend_ttl(
+            &DataKey::ByKey(key),
+            INSTANCE_BUMP_THRESHOLD,
+            INSTANCE_BUMP_TO,
+        );
+        env.storage().persistent().extend_ttl(
+            &DataKey::At(n),
+            INSTANCE_BUMP_THRESHOLD,
+            INSTANCE_BUMP_TO,
+        );
 
         PoolCreated {
             token_a: a,
