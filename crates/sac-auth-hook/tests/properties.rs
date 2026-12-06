@@ -129,9 +129,9 @@ impl Sim {
                 } else {
                     w.usd.balance(&a[*who])
                 };
-                let res = w
-                    .pool
-                    .try_swap(&a[*who], &a[*who], token, &(*amount).min(held), &0, &0u64);
+                let res =
+                    w.pool
+                        .try_swap(&a[*who], &a[*who], token, &(*amount).min(held), &0, &0u64);
                 if res.is_ok() {
                     // trading fees can only grow what a share is worth
                     assert!(self.share_price_ok(before));
